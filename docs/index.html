@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Residual Feature Adaptation for LiDAR Out-of-Distribution Detection</title>
+  <meta name="description" content="Residual Feature Adaptation (RFA): Lightweight, zero-degradation LiDAR OOD detection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css?v=5" />
+</head>
+<body>
+  <!-- 顶部极简导航 -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#top">RFA &middot; LiDAR OOD</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#framework">Method</a>
+        <a href="#demo">Demo</a>
+        <a href="#results">Results</a>
+        <a href="#quantitative">Quantitative</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero 区域：标题、实名作者、按钮 -->
+    <section id="top" class="hero">
+      <div class="container">
+        <span class="preprint-tag">arXiv Preprint &bull; 2026</span>
+        <h1 class="hero__title">Residual Feature Adaptation for LiDAR Out-of-Distribution Detection</h1>
+        <p class="hero__authors">
+          <a href="https://openreview.net/profile?id=~yuxing_liu3" target="_blank" rel="noopener">Yuxing Liu</a>,
+          <a href="https://openreview.net/profile?id=~Zheng_Li51" target="_blank" rel="noopener">Zheng Li</a>,
+          <a href="https://openreview.net/profile?id=~Yuchen_Pan12" target="_blank" rel="noopener">Yuchen Pan</a>,
+          <a href="https://openreview.net/profile?id=~Ji_Zhang5" target="_blank" rel="noopener">Ji Zhang</a>,
+          <a href="https://openreview.net/profile?id=~Zeyu_Sun2" target="_blank" rel="noopener">Zeyu Sun</a>,
+          <a href="https://openreview.net/profile?id=~Yong_Liu31" target="_blank" rel="noopener">Yong Liu</a>
+        </p>
+
+        <div class="hero__links">
+          <a class="btn btn--primary" href="assets/paper.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+          <!-- arXiv 占位：上传后替换为 <a class="btn" href="你的arXiv链接" target="_blank" rel="noopener">arXiv</a> -->
+          <span class="btn btn--placeholder" title="arXiv link coming soon" aria-disabled="true">arXiv (Coming soon)</span>
+          <!-- Code 占位：上传代码仓库后替换为真实链接，投稿期间可改为匿名仓库链接 -->
+          <span class="btn btn--placeholder" title="Code link coming soon" aria-disabled="true">Code (Coming soon)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 摘要与核心贡献（清爽文字流，无大方块） -->
+    <section id="abstract" class="section">
+      <div class="container">
+        <h2 class="section__title">Abstract &amp; Contributions</h2>
+        <p class="section__lead">
+          Point-wise out-of-distribution (OOD) detection for 3D LiDAR must improve anomaly discrimination without compromising pretrained semantic predictions. We propose <strong>Residual Feature Adaptation (RFA)</strong>, a lightweight framework that freezes the pretrained backbone, semantic head, and OOD scorer while learning zero-initialized residual corrections at the scorer input. With only <strong>0.27–0.35M</strong> trainable parameters, RFA strictly preserves original semantic predictions (<strong>&Delta;mIoU = 0.00</strong>) and achieves state-of-the-art FPR@95 on both STU and SemanticKITTI-OOD.
+        </p>
+        <ul class="contrib-list">
+          <li><strong>Sparse Residual Adapter (SRA):</strong> Aggregates multi-scale 3D geometric context from frozen backbone features and injects zero-initialized feature residuals at the scorer input.</li>
+          <li><strong>Local Surface Outlier Exposure (LSOE):</strong> Combines range-aware placement and scaling with reflectance intensity resampling to mitigate spatial and attribute shortcut biases.</li>
+          <li><strong>Consistent Cross-Benchmark Gains:</strong> Reduces STU test FPR@95 from 3.30% to 1.85% on NDP (-43.9%) and from 34.29% to 22.87% on LIDO (-33.3%), while generalizing directly to SemanticKITTI-OOD.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 方法框架图 -->
+    <section id="framework" class="section">
+      <div class="container">
+        <h2 class="section__title">Framework</h2>
+        <figure class="figure">
+          <img src="assets/framework.png" alt="Overview of the RFA framework" loading="lazy" />
+          <figcaption>
+            <strong>Overview of the RFA framework.</strong> During training, LSOE generates synthetic anomalies and supervision masks from normal scans. SRA aggregates spatial context from frozen backbone features and predicts a residual correction &Delta;F to the frozen OOD scoring representation.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 视频演示 -->
+    <section id="demo" class="section">
+      <div class="container">
+        <h2 class="section__title">Demo</h2>
+        <figure class="figure">
+          <video controls playsinline preload="metadata">
+            <source src="assets/rfa-demo.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video playback.
+          </video>
+          <figcaption>
+            Qualitative video demonstration on STU validation (<code>assets/rfa-demo.mp4</code>).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 定性可视化对比（菜单点击切换） -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title">Qualitative Results</h2>
+          <div class="vis-menu" data-vis-menu="vis-panels" role="tablist" aria-label="Qualitative dataset selector">
+            <button class="vis-menu__btn is-active" type="button" data-vis-target="vis-stu">STU</button>
+            <button class="vis-menu__btn" type="button" data-vis-target="vis-skitti-single">SemanticKITTI (Single)</button>
+            <button class="vis-menu__btn" type="button" data-vis-target="vis-skitti-multi">SemanticKITTI (Multi)</button>
+          </div>
+        </div>
+
+        <div id="vis-panels">
+          <figure id="vis-stu" class="figure vis-panel is-active">
+            <img src="assets/stu_val.png" alt="Qualitative comparison on STU validation set" />
+            <figcaption>
+              <strong>Qualitative comparison on STU.</strong> From left to right: reference image, ground-truth anomaly labels (GT), and anomaly score predictions. RFA suppresses spurious false alarms on surrounding normal structures while sharply highlighting unknown road hazards.
+            </figcaption>
+          </figure>
+
+          <figure id="vis-skitti-single" class="figure vis-panel">
+            <img src="assets/skitti_single.png" alt="Qualitative comparison on SemanticKITTI-OOD Single" />
+            <figcaption>
+              <strong>Qualitative comparison on SemanticKITTI-OOD (Single).</strong> STU-adapted models are evaluated directly on SemanticKITTI-OOD without re-adaptation.
+            </figcaption>
+          </figure>
+
+          <figure id="vis-skitti-multi" class="figure vis-panel">
+            <img src="assets/skitti_multi.png" alt="Qualitative comparison on SemanticKITTI-OOD Multi" />
+            <figcaption>
+              <strong>Qualitative comparison on SemanticKITTI-OOD (Multi).</strong> Cross-benchmark evaluation under challenging multi-object anomaly scenes.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 定量对比表格 -->
+    <section id="quantitative" class="section">
+      <div class="container">
+        <h2 class="section__title">Quantitative Results</h2>
+        <div class="table-group">
+          <div>
+            <h3 class="table-label">Point-level anomaly segmentation on STU (%)</h3>
+            <div class="table-wrap" role="region" aria-label="STU quantitative comparison" tabindex="0">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Method</th>
+                    <th rowspan="2">Aux. OOD</th>
+                    <th colspan="3">Validation Set</th>
+                    <th class="table__spacer" rowspan="2" aria-hidden="true"></th>
+                    <th colspan="3">Test Set</th>
+                  </tr>
+                  <tr>
+                    <th>AUROC &uarr;</th>
+                    <th>FPR@95 &darr;</th>
+                    <th>AP &uarr;</th>
+                    <th>AUROC &uarr;</th>
+                    <th>FPR@95 &darr;</th>
+                    <th>AP &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MC Dropout</td>
+                    <td>&times;</td>
+                    <td>65.76</td>
+                    <td>79.82</td>
+                    <td>0.17</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>61.51</td>
+                    <td>82.37</td>
+                    <td>0.11</td>
+                  </tr>
+                  <tr>
+                    <td>RbA</td>
+                    <td>&times;</td>
+                    <td>73.00</td>
+                    <td>100.00</td>
+                    <td>1.64</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>66.38</td>
+                    <td>100.00</td>
+                    <td>0.81</td>
+                  </tr>
+                  <tr>
+                    <td>Max Logit</td>
+                    <td>&times;</td>
+                    <td>87.27</td>
+                    <td>68.76</td>
+                    <td>2.02</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>84.53</td>
+                    <td>81.49</td>
+                    <td>0.95</td>
+                  </tr>
+                  <tr>
+                    <td>Void Classifier</td>
+                    <td>&checkmark;</td>
+                    <td>89.77</td>
+                    <td>79.50</td>
+                    <td>2.62</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>85.99</td>
+                    <td>78.60</td>
+                    <td>3.92</td>
+                  </tr>
+                  <tr>
+                    <td>Deep Ensemble</td>
+                    <td>&times;</td>
+                    <td>90.93</td>
+                    <td>37.34</td>
+                    <td>6.94</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>86.74</td>
+                    <td>58.05</td>
+                    <td>5.17</td>
+                  </tr>
+                  <tr>
+                    <td>REL</td>
+                    <td>&checkmark;</td>
+                    <td>97.85</td>
+                    <td>9.60</td>
+                    <td>10.68</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>96.26</td>
+                    <td>21.69</td>
+                    <td>10.17</td>
+                  </tr>
+                  <tr>
+                    <td>LIDO</td>
+                    <td>&times;</td>
+                    <td>95.05</td>
+                    <td>34.86</td>
+                    <td>27.54</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>93.67</td>
+                    <td>34.29</td>
+                    <td>14.99</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <td><strong>LIDO + RFA (Ours)</strong></td>
+                    <td>&checkmark;</td>
+                    <td>98.70</td>
+                    <td>4.53</td>
+                    <td>33.81</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>95.84</td>
+                    <td>22.87</td>
+                    <td>16.07</td>
+                  </tr>
+                  <tr>
+                    <td>NDP</td>
+                    <td>&checkmark;</td>
+                    <td><strong>99.53</strong></td>
+                    <td>1.43</td>
+                    <td>74.24</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>99.26</td>
+                    <td>3.30</td>
+                    <td><strong>61.31</strong></td>
+                  </tr>
+                  <tr class="row-ours">
+                    <td><strong>NDP + RFA (Ours)</strong></td>
+                    <td>&checkmark;</td>
+                    <td>99.46</td>
+                    <td><strong>0.98</strong></td>
+                    <td><strong>76.41</strong></td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td><strong>99.30</strong></td>
+                    <td><strong>1.85</strong></td>
+                    <td>58.70</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="table-label">Point-level anomaly segmentation on SemanticKITTI-OOD (%)</h3>
+            <div class="table-wrap" role="region" aria-label="SemanticKITTI-OOD quantitative comparison" tabindex="0">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Method</th>
+                    <th colspan="3">Single</th>
+                    <th class="table__spacer" rowspan="2" aria-hidden="true"></th>
+                    <th colspan="3">Multi</th>
+                  </tr>
+                  <tr>
+                    <th>AUROC &uarr;</th>
+                    <th>FPR@95 &darr;</th>
+                    <th>AP &uarr;</th>
+                    <th>AUROC &uarr;</th>
+                    <th>FPR@95 &darr;</th>
+                    <th>AP &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>RbA</td>
+                    <td>59.68</td>
+                    <td>100.00</td>
+                    <td>4.56</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>71.39</td>
+                    <td>100.00</td>
+                    <td>13.63</td>
+                  </tr>
+                  <tr>
+                    <td>Max Logit</td>
+                    <td>76.49</td>
+                    <td>99.63</td>
+                    <td>4.84</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>84.05</td>
+                    <td>99.32</td>
+                    <td>13.84</td>
+                  </tr>
+                  <tr>
+                    <td>Deep Ensemble</td>
+                    <td>92.87</td>
+                    <td>27.69</td>
+                    <td>6.20</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>92.19</td>
+                    <td>28.64</td>
+                    <td>12.04</td>
+                  </tr>
+                  <tr>
+                    <td>LIDO</td>
+                    <td>93.36</td>
+                    <td>31.19</td>
+                    <td>10.60</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>89.89</td>
+                    <td>39.04</td>
+                    <td>9.42</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <td><strong>LIDO + RFA (Ours)</strong></td>
+                    <td>96.86</td>
+                    <td>13.61</td>
+                    <td>14.25</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>94.26</td>
+                    <td>21.81</td>
+                    <td>11.13</td>
+                  </tr>
+                  <tr>
+                    <td>NDP</td>
+                    <td>98.72</td>
+                    <td>4.46</td>
+                    <td>19.52</td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td>98.27</td>
+                    <td>6.27</td>
+                    <td>28.77</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <td><strong>NDP + RFA (Ours)</strong></td>
+                    <td><strong>98.80</strong></td>
+                    <td><strong>3.46</strong></td>
+                    <td><strong>29.00</strong></td>
+                    <td class="table__spacer" aria-hidden="true"></td>
+                    <td><strong>98.50</strong></td>
+                    <td><strong>3.18</strong></td>
+                    <td><strong>36.22</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX 引用 -->
+    <section id="citation" class="section">
+      <div class="container">
+        <h2 class="section__title">Citation</h2>
+        <div class="cite-row">
+          <pre id="bibtex" class="code-block">@article{liu2026rfa,
+  title   = {Residual Feature Adaptation for LiDAR Out-of-Distribution Detection},
+  author  = {Liu, Yuxing and Li, Zheng and Pan, Yuchen and Zhang, Ji and Sun, Zeyu and Liu, Yong},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+          <button class="btn btn--primary" type="button" data-copy="#bibtex">Copy BibTeX</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      &copy; <span id="year">2026</span> Residual Feature Adaptation (RFA) &bull; Built for GitHub Pages
+    </div>
+  </footer>
+
+  <script src="assets/main.js?v=5"></script>
+</body>
+</html>
